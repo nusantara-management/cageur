@@ -1,0 +1,247 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>CAGEUR - CS dan Admin</title>
+<style>
+:root{--ink:#14263b;--teal:#1f6f6b;--am:#f4b73f;--mut:#5a6b7a;--line:#d5dcda;--bg:#f4f6f5}
+*{box-sizing:border-box}[hidden]{display:none!important}
+body{margin:0;font-family:"Segoe UI",system-ui,sans-serif;background:var(--bg);color:var(--ink);line-height:1.5}
+header{background:var(--ink);color:#fff;padding:.7rem 1.2rem;display:flex;flex-wrap:wrap;align-items:center;gap:.6rem 1rem}
+header b{font-size:1.3rem;display:block}header small{color:#aebccb}
+nav{margin-left:auto;display:flex;gap:.3rem}nav button{font:600 .95rem system-ui;color:#dbe5ee;background:none;border:0;border-radius:8px;padding:.45rem .9rem;cursor:pointer}
+nav button.on{background:var(--am);color:var(--ink)}
+main{max-width:1150px;margin:0 auto;padding:1.2rem}
+h1{font-size:1.7rem;margin:.2rem 0 .8rem}h2{font-size:1.1rem;margin:0 0 .6rem}.mut{color:var(--mut)}
+.pn{background:#fff;border:1px solid var(--line);border-radius:12px;padding:1.1rem;margin-bottom:1rem}
+.row{display:flex;flex-wrap:wrap;gap:.9rem;align-items:end;margin-bottom:.8rem}
+label{display:grid;gap:.2rem;font-weight:600;font-size:.92rem}label.in{display:flex;align-items:center;gap:.4rem}
+input[type=text],input[type=password],input[type=month],select{font:inherit;padding:.5rem .6rem;border:2px solid var(--line);border-radius:8px;min-width:9rem}
+#pil{display:flex;flex-wrap:wrap;gap:.4rem;margin:.4rem 0}
+#pil label{display:flex;align-items:center;gap:.4rem;padding:.3rem .8rem;border:2px solid var(--line);border-radius:99px;cursor:pointer}
+#pil label:has(input:checked){border-color:var(--c);background:#e4f0ef}
+.btn{font:600 1rem system-ui;border:2px solid var(--teal);background:var(--teal);color:#fff;padding:.6rem 1.1rem;border-radius:10px;cursor:pointer}
+.btn.g{background:transparent;color:var(--teal)}.btn.d{background:transparent;color:#c0392b;border-color:#c0392b}.btn.big{padding:.85rem 1.4rem;font-size:1.1rem}
+.cg{display:grid;gap:1rem;grid-template-columns:1.1fr 1fr}@media(max-width:800px){.cg{grid-template-columns:1fr}}
+.now{background:var(--ink);color:#fff;border-radius:12px;padding:1.1rem;align-self:start}
+.now .nn{font:800 clamp(3rem,10vw,5.5rem)/1 system-ui;color:var(--am)}.now .lb{font-size:1.25rem;font-weight:700;min-height:2rem}
+.now .btn.g{color:#fff;border-color:#6d8299}.now .btn.d{color:#ff9a8f;border-color:#ff9a8f}.now .btn.big{background:var(--am);border-color:var(--am);color:var(--ink)}
+.bt{display:flex;flex-wrap:wrap;gap:.5rem;margin-top:.9rem}
+table{width:100%;border-collapse:collapse;font-size:.94rem}.tw{overflow-x:auto}
+th,td{text-align:left;padding:.45rem .55rem;border-bottom:1px solid var(--line);white-space:nowrap}th{font-size:.85rem;color:var(--mut)}.n{text-align:right}
+.st{display:grid;gap:.7rem;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));margin:1rem 0}.st div{background:#fff;border:1px solid var(--line);border-radius:12px;padding:.8rem 1rem}
+.st b{display:block;font-size:1.6rem}.st span{color:var(--mut);font-size:.9rem}
+.bar{display:block;height:11px;border-radius:6px;background:var(--c);min-width:3px}
+.hr{display:flex;align-items:flex-end;gap:3px;height:140px;padding-top:1rem}.hr div{flex:1;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;font-size:.7rem;color:var(--mut)}.hr i{width:100%;background:var(--teal);border-radius:3px 3px 0 0;display:block}
+#tt{position:fixed;left:50%;bottom:1.2rem;transform:translateX(-50%);background:var(--ink);color:#fff;padding:.7rem 1.2rem;border-radius:10px;z-index:9}
+.err{color:#c0392b;font-weight:600}
+</style>
+</head>
+<body>
+<header>
+  <div><b>CAGEUR</b><small>Loket petugas dan statistik admin</small></div>
+  <nav><button id="tc" class="on">Loket CS</button><button id="ta">Admin</button></nav>
+</header>
+<main>
+
+<section id="vc">
+  <h1>Loket petugas</h1>
+  <div class="pn">
+    <div class="row">
+      <label>Nama petugas<input type="text" id="nm" value="Siti" maxlength="30"></label>
+      <label>Loket<select id="lk"></select></label>
+      <label class="in"><input type="checkbox" id="snd" checked> Suara nyala</label>
+    </div>
+    <b>Layanan yang dipanggil di loket ini</b>
+    <div id="pil"></div>
+    <p class="mut">Centang satu layanan (misalnya E-KTP saja) maka loket ini hanya memanggil nomor itu. Suara berbunyi di perangkat ini.</p>
+  </div>
+  <div class="cg">
+    <div class="now">
+      <div class="mut" style="color:#aebccb">Sedang dilayani</div>
+      <div class="nn" id="nn">-</div><div class="lb" id="nl">Belum ada yang dilayani</div>
+      <div class="bt">
+        <button class="btn big" id="bn">Panggil berikutnya</button>
+        <button class="btn g" id="bu">Panggil ulang</button>
+        <button class="btn g" id="bs">Selesai</button>
+        <button class="btn d" id="bx">Tidak hadir</button>
+      </div>
+    </div>
+    <div class="pn"><h2>Antrean menunggu di loket ini <span id="jm" class="mut"></span></h2>
+      <div class="tw"><table><thead><tr><th>Nomor</th><th>Layanan</th><th>Menunggu</th></tr></thead><tbody id="dq"></tbody></table></div>
+    </div>
+  </div>
+</section>
+
+<section id="va" hidden>
+  <h1>Statistik admin</h1>
+  <div id="gt" class="pn">
+    <h2>Khusus admin</h2>
+    <div class="row"><label>PIN<input type="password" id="pin" placeholder="PIN"></label><button class="btn" id="ok">Masuk</button><span id="gl" class="err"></span></div>
+  </div>
+  <div id="rp" hidden>
+    <div class="row"><label>Bulan<input type="month" id="bl"></label><button class="btn g" id="csv">Unduh CSV</button><button class="btn g" id="cetak">Cetak</button><button class="btn d" id="hps">Hapus semua data</button></div>
+    <div id="sk" class="st"></div>
+    <div class="pn"><h2>Pengguna per layanan</h2><div class="tw"><table><thead><tr><th>Layanan</th><th class="n">Pengambil nomor</th><th class="n">Selesai</th><th class="n">Tidak hadir</th><th class="n">Rata-rata tunggu</th><th>Porsi</th></tr></thead><tbody id="pl"></tbody></table></div></div>
+    <div class="pn"><h2>Per petugas (CS): warga yang dilayani sampai selesai</h2><div class="tw"><table><thead id="hp"></thead><tbody id="pp"></tbody></table></div></div>
+    <div class="pn"><h2>Pengambil nomor per hari</h2><div class="hr" id="hh"></div></div>
+  </div>
+</section>
+
+</main>
+<div id="tt" hidden></div>
+
+<script>
+const KEY = 'cageur-data', PIN = '1234';
+// Daftar layanan: harus SAMA dengan di masyarakat.html. Ini hanya contoh umum.
+const L = [
+  {k:'A',n:'E-KTP',s:'E K T P',c:'#3498db'},
+  {k:'B',n:'Kartu Keluarga',s:'Kartu Keluarga',c:'#27ae60'},
+  {k:'C',n:'Akta Kelahiran',s:'Akta Kelahiran',c:'#e67e22'},
+  {k:'D',n:'Akta Kematian',s:'Akta Kematian',c:'#5d6d7e'},
+  {k:'E',n:'Surat Pindah dan Datang',s:'Surat Pindah dan Datang',c:'#8e44ad'},
+  {k:'F',n:'Surat Keterangan',s:'Surat Keterangan',c:'#16a085'},
+  {k:'G',n:'Informasi dan Pengaduan',s:'Informasi dan Pengaduan',c:'#e74c3c'}
+];
+const $ = s => document.querySelector(s);
+const lay = k => L.find(l => l.k === k);
+const avg = a => a.length ? a.reduce((x, y) => x + y, 0) / a.length : null;
+const esc = s => String(s).replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const p2 = n => String(n).padStart(2, '0');
+const kh = t => { const d = new Date(t); return d.getFullYear() + '-' + p2(d.getMonth() + 1) + '-' + p2(d.getDate()); };
+const fm = ms => { if (ms == null || isNaN(ms)) return '-'; const s = Math.round(ms / 1e3), m = Math.floor(s / 60); return m ? m + ' mnt ' + (s % 60) + ' dtk' : s + ' dtk'; };
+function muat() {
+  let s = null;
+  try { s = JSON.parse(localStorage.getItem(KEY)); } catch (e) {}
+  if (!s || !s.tickets) s = { counters: {}, tickets: [], lokets: {} };
+  s.counters = s.counters || {}; s.lokets = s.lokets || {};
+  const h = kh(Date.now());
+  s.tickets.forEach(t => { if ((t.status === 'menunggu' || t.status === 'dilayani') && kh(t.createdAt) !== h) t.status = 'kedaluwarsa'; });
+  return s;
+}
+const simpan = s => localStorage.setItem(KEY, JSON.stringify(s));
+let tmr;
+function toast(m) { const e = $('#tt'); e.textContent = m; e.hidden = false; clearTimeout(tmr); tmr = setTimeout(() => e.hidden = true, 2600); }
+
+/* ---------- tab ---------- */
+function tab(v) { $('#vc').hidden = v !== 'c'; $('#va').hidden = v !== 'a'; $('#tc').classList.toggle('on', v === 'c'); $('#ta').classList.toggle('on', v === 'a'); if (v === 'a' && !$('#rp').hidden) admin(); else if (v === 'c') gambar(); }
+$('#tc').onclick = () => tab('c'); $('#ta').onclick = () => tab('a');
+
+/* ---------- LOKET CS ---------- */
+const P = { nm: 'Siti', lo: 1, lay: ['A'] };
+$('#lk').innerHTML = [1, 2, 3, 4, 5, 6].map(i => `<option value="${i}">Loket ${i}</option>`).join('');
+$('#pil').innerHTML = L.map(l => `<label style="--c:${l.c}"><input type="checkbox" value="${l.k}"${l.k === 'A' ? ' checked' : ''}>${l.n}</label>`).join('');
+function atur() {
+  P.nm = $('#nm').value.trim() || 'Petugas'; P.lo = +$('#lk').value;
+  P.lay = [...document.querySelectorAll('#pil input:checked')].map(c => c.value);
+  const s = muat(); s.lokets[P.lo] = { petugas: P.nm, layanan: P.lay, ts: Date.now() }; simpan(s);
+  gambar();
+}
+$('#nm').oninput = $('#lk').onchange = $('#pil').onchange = atur;
+
+const boleh = () => P.lay.length ? P.lay : L.map(l => l.k);
+function sedang(s) { return s.tickets.find(t => t.status === 'dilayani' && t.loket === P.lo); }
+
+let ac;
+function suara(t) {
+  if (!$('#snd').checked) return;
+  try {
+    ac = ac || new (window.AudioContext || window.webkitAudioContext)();
+    [880, 660].forEach((f, i) => {
+      const o = ac.createOscillator(), g = ac.createGain();
+      o.frequency.value = f; o.connect(g); g.connect(ac.destination);
+      const a = ac.currentTime + i * .35;
+      g.gain.setValueAtTime(.0001, a); g.gain.exponentialRampToValueAtTime(.3, a + .05); g.gain.exponentialRampToValueAtTime(.0001, a + .32);
+      o.start(a); o.stop(a + .36);
+    });
+  } catch (e) {}
+  if (!('speechSynthesis' in window)) return;
+  speechSynthesis.cancel();
+  const u = new SpeechSynthesisUtterance('Nomor antrean ' + t.kode + ', ' + (+t.no.slice(1)) + ', ' + lay(t.kode).s + '. Silakan menuju loket ' + t.loket + '.');
+  u.lang = 'id-ID'; u.rate = .9;
+  const v = speechSynthesis.getVoices().find(x => x.lang.toLowerCase().startsWith('id')); if (v) u.voice = v;
+  setTimeout(() => speechSynthesis.speak(u), 750);
+}
+
+$('#bn').onclick = () => {
+  if (!P.lay.length) return toast('Pilih minimal satu layanan.');
+  const s = muat(), now = Date.now(), h = kh(now);
+  s.lokets[P.lo] = { petugas: P.nm, layanan: P.lay, ts: now };
+  const cur = sedang(s); if (cur) { cur.status = 'selesai'; cur.doneAt = now; }
+  const nx = s.tickets.filter(t => t.status === 'menunggu' && boleh().includes(t.kode) && kh(t.createdAt) === h).sort((a, b) => a.createdAt - b.createdAt)[0];
+  if (!nx) { simpan(s); gambar(); return toast('Belum ada antrean untuk layanan ini.'); }
+  nx.status = 'dilayani'; nx.loket = P.lo; nx.petugas = P.nm; nx.calledAt = now;
+  simpan(s); suara(nx); gambar();
+};
+$('#bu').onclick = () => { const t = sedang(muat()); t ? suara(t) : toast('Belum ada nomor yang sedang dilayani.'); };
+function tutup(st, pesan) {
+  const s = muat(), t = sedang(s);
+  if (!t) return toast('Belum ada nomor yang sedang dilayani.');
+  t.status = st; t.doneAt = Date.now(); simpan(s); toast(t.no + ' ' + pesan); gambar();
+}
+$('#bs').onclick = () => tutup('selesai', 'selesai dilayani.');
+$('#bx').onclick = () => tutup('tidak_hadir', 'ditandai tidak hadir.');
+
+function gambar() {
+  if ($('#vc').hidden) return;
+  const s = muat(), h = kh(Date.now()), c = sedang(s);
+  $('#nn').textContent = c ? c.no : '-';
+  $('#nl').textContent = c ? lay(c.kode).n : 'Belum ada yang dilayani';
+  const q = s.tickets.filter(t => t.status === 'menunggu' && boleh().includes(t.kode) && kh(t.createdAt) === h).sort((a, b) => a.createdAt - b.createdAt);
+  $('#jm').textContent = '(' + q.length + ')';
+  $('#dq').innerHTML = q.length
+    ? q.slice(0, 12).map(t => `<tr><td><b>${t.no}</b></td><td>${lay(t.kode).n}</td><td>${fm(Date.now() - t.createdAt)}</td></tr>`).join('')
+    : '<tr><td colspan="3" class="mut">Tidak ada antrean untuk layanan ini.</td></tr>';
+}
+window.addEventListener('storage', e => { if (e.key === KEY) { gambar(); if (!$('#rp').hidden && !$('#va').hidden) admin(); } });
+setInterval(gambar, 3000);
+
+/* ---------- ADMIN ---------- */
+$('#bl').value = kh(Date.now()).slice(0, 7);
+$('#ok').onclick = $('#pin').onkeydown = e => {
+  if (e.type === 'keydown' && e.key !== 'Enter') return;
+  if ($('#pin').value.trim() === PIN) { $('#gt').hidden = true; $('#rp').hidden = false; $('#gl').textContent = ''; admin(); }
+  else $('#gl').textContent = 'PIN salah.';
+};
+$('#bl').onchange = admin;
+$('#cetak').onclick = () => window.print();
+$('#hps').onclick = () => { if (prompt('Ketik HAPUS untuk menghapus seluruh data antrean:') === 'HAPUS') { localStorage.removeItem(KEY); admin(); toast('Semua data dihapus.'); } };
+
+function bulanIni() { const b = $('#bl').value; return muat().tickets.filter(t => kh(t.createdAt).slice(0, 7) === b); }
+function admin() {
+  const T = bulanIni(), S = T.filter(t => t.status === 'selesai');
+  const box = (v, l) => `<div><b>${v}</b><span>${l}</span></div>`;
+  $('#sk').innerHTML = box(T.length, 'Total pengambil nomor') + box(S.length, 'Selesai dilayani') +
+    box(T.filter(t => t.status === 'tidak_hadir').length, 'Tidak hadir') +
+    box(fm(avg(T.filter(t => t.calledAt).map(t => t.calledAt - t.createdAt))), 'Rata-rata waktu tunggu') +
+    box(fm(avg(S.filter(t => t.calledAt && t.doneAt).map(t => t.doneAt - t.calledAt))), 'Rata-rata lama layanan');
+  const mx = Math.max(1, ...L.map(l => T.filter(t => t.kode === l.k).length));
+  $('#pl').innerHTML = L.map(l => {
+    const a = T.filter(t => t.kode === l.k);
+    return `<tr><td><b>${l.k}</b> ${l.n}</td><td class="n">${a.length}</td><td class="n">${a.filter(t => t.status === 'selesai').length}</td><td class="n">${a.filter(t => t.status === 'tidak_hadir').length}</td><td class="n">${fm(avg(a.filter(t => t.calledAt).map(t => t.calledAt - t.createdAt)))}</td><td style="min-width:140px"><span class="bar" style="--c:${l.c};width:${Math.round(a.length / mx * 100)}%"></span></td></tr>`;
+  }).join('');
+  $('#hp').innerHTML = '<tr><th>Petugas</th><th>Loket</th>' + L.map(l => `<th class="n">${l.n}</th>`).join('') + '<th class="n">Total selesai</th></tr>';
+  const G = {};
+  S.forEach(t => { const g = G[t.petugas] = G[t.petugas] || { lo: new Set(), k: {}, n: 0 }; g.lo.add(t.loket); g.k[t.kode] = (g.k[t.kode] || 0) + 1; g.n++; });
+  const rows = Object.entries(G).sort((a, b) => b[1].n - a[1].n);
+  $('#pp').innerHTML = rows.length ? rows.map(([nm, g]) => `<tr><td><b>${esc(nm)}</b></td><td>${[...g.lo].sort().join(', ')}</td>${L.map(l => `<td class="n">${g.k[l.k] || '<span class="mut">-</span>'}</td>`).join('')}<td class="n"><b>${g.n}</b></td></tr>`).join('')
+    : `<tr><td colspan="${L.length + 3}" class="mut">Belum ada data petugas pada bulan ini.</td></tr>`;
+  const [th, bl] = $('#bl').value.split('-').map(Number), hari = new Date(th, bl, 0).getDate(), c = Array(hari).fill(0);
+  T.forEach(t => c[new Date(t.createdAt).getDate() - 1]++);
+  const m = Math.max(1, ...c);
+  $('#hh').innerHTML = c.map((v, i) => `<div title="Tanggal ${i + 1}: ${v}">${v || ''}<i style="height:${Math.round(v / m * 100)}px"></i>${i + 1}</div>`).join('');
+}
+$('#csv').onclick = () => {
+  const q = v => '"' + String(v == null ? '' : v).replace(/"/g, '""') + '"', jam = t => t ? new Date(t).toLocaleTimeString('id-ID') : '';
+  const r = [['Tanggal', 'Nomor', 'Layanan', 'Status', 'Loket', 'Petugas', 'Jam ambil', 'Jam panggil', 'Jam selesai']];
+  bulanIni().forEach(t => r.push([kh(t.createdAt), t.no, lay(t.kode).n, t.status, t.loket || '', t.petugas || '', jam(t.createdAt), jam(t.calledAt), jam(t.doneAt)]));
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(new Blob(['\ufeff' + r.map(x => x.map(q).join(',')).join('\r\n')], { type: 'text/csv;charset=utf-8' }));
+  a.download = 'antrean-' + $('#bl').value + '.csv'; a.click(); URL.revokeObjectURL(a.href);
+};
+
+atur();
+</script>
+</body>
+</html>
